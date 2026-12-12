@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#072f6b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Smart look">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>Smart look — Modern Sneaker Showcase</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Oswald for bold athletic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,700;1,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Oswald"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#072d66',
+                            base: '#08387f',
+                            light: '#1357bd',
+                            card: '#1253b5',
+                            accent: '#f59e0b',
+                            volt: '#d9f900'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Smooth Transitions & Ambient Animations */
+        :root {
+            --bg-start: #072f6b;
+            --bg-end: #0b469e;
+            --card-bg: rgba(20, 92, 201, 0.42);
+            --card-inner: rgba(11, 59, 134, 0.35);
+            --accent-glow: rgba(217, 249, 0, 0.22);
+        }
+
+        body {
+            background: radial-gradient(circle at 28% 45%, var(--bg-end) 0%, var(--bg-start) 75%);
+            transition: background 0.7s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Floating Sneaker Animation */
+        @keyframes floatSneaker {
+            0%, 100% {
+                transform: translateY(0px) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(-14px) rotate(0deg);
+            }
+        }
+
+        .sneaker-float {
+            animation: floatSneaker 4.8s ease-in-out infinite;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+            will-change: transform;
+        }
+
+        .sneaker-stage:hover .sneaker-float {
+            animation-play-state: paused;
+        }
+
+        /* Watermark Typography */
+        .watermark-text {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: -0.02em;
+            user-select: none;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glassmorphism Product Card */
+        .glass-product-card {
+            background: linear-gradient(165deg, rgba(28, 108, 224, 0.52) 0%, rgba(15, 76, 173, 0.62) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 28px 60px -15px rgba(3, 19, 48, 0.55);
+            transition: all 0.5s ease;
+        }
+
+        /* Custom Scrollbar for Cart & Modals */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+        }
+
+        /* Sneaker Switch Transition */
+        .sneaker-exit {
+            opacity: 0;
+            transform: translateX(-30px) scale(0.92) rotate(-6deg);
+        }
+        .sneaker-enter {
+            opacity: 1;
+            transform: translateX(0) scale(1) rotate(-2deg);
+        }
+    </style>
+</head>
+<body class="text-white antialiased selection:bg-amber-400 selection:text-slate-950 flex flex-col justify-between">
+
+    <!-- Subtle Decorative Background Curves -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div id="ambient-glow" class="absolute top-1/3 left-1/4 w-[420px] h-[420px] rounded-full blur-[130px] opacity-40 transition-colors duration-700" style="background-color: #2563eb;"></div>
+        <svg class="absolute -bottom-24 -left-24 w-[650px] h-[650px] opacity-[0.04]" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="90" fill="none" stroke="white" stroke-width="1.5"/>
+            <circle cx="100" cy="100" r="65" fill="none" stroke="white" stroke-width="1"/>
+        </svg>
+    </div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="relative z-30 w-full max-w-[1340px] mx-auto px-5 sm:px-10 pt-6 pb-4">
+        <nav class="flex items-center justify-between">
+            <!-- Brand Logo ("Smart look" + Stylized Sneaker Icon) -->
+            <a href="#" onclick="resetShowcase(); return false;" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="relative flex items-center">
+                    <span class="font-extrabold italic text-xl sm:text-2xl tracking-tight text-white group-hover:text-amber-300 transition-colors">
+                        Smart look
+                    </span>
+                    <!-- Stylized Winged Sneaker SVG Emblem -->
+                    <svg class="w-9 h-7 -ml-1 -mt-2 text-white group-hover:translate-x-1 transition-transform duration-300" viewBox="0 0 64 42" fill="currentColor">
+                        <path d="M56 31.5c-2.5 1.8-9.5 2.5-18.5 2.5H12c-3.5 0-6-1.8-6-4.5 0-2.1 1.6-3.7 4-4.2l11-2.3c3.5-.7 6.8-2.8 8.8-5.8L34 11c1.2-1.8 3.6-2 5-.4l4.2 4.8c2.2 2.5 5.4 4.1 8.8 4.6l4.5.7c2.4.4 4 2.5 3.6 4.9-.4 2.3-1.9 4.4-4.1 5.9z"/>
+                        <path d="M27 14L14 7l3.5 5.5L10 11l5 4.5-6 1.5 14 1.5z" opacity="0.85"/>
+                        <path d="M10 30.5h45" stroke="#08387f" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Center Navigation Links -->
+            <ul class="hidden md:flex items-center gap-8 lg:gap-11 text-sm font-medium text-blue-100/90">
+                <li>
+                    <button onclick="openInfoModal('catalog')" class="nav-link relative py-1 hover:text-white transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-amber-400 after:rounded-full" data-i18n="nav_catalog">
+                        Catalog
+                    </button>
+                </li>
+                <li>
+                    <button onclick="openInfoModal('news')" class="nav-link relative py-1 hover:text-white transition-colors" data-i18n="nav_news">
+                        News
+                    </button>
+                </li>
+                <li>
+                    <button onclick="openInfoModal('about')" class="nav-link relative py-1 hover:text-white transition-colors" data-i18n="nav_about">
+                        About
+                    </button>
+                </li>
+                <li>
+                    <button onclick="openInfoModal('contact')" class="nav-link relative py-1 hover:text-white transition-colors" data-i18n="nav_contact">
+                        Contact
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Right Utility Actions -->
+            <div class="flex items-center gap-4 sm:gap-6">
+                <!-- Expandable Search Input -->
+                <div class="relative flex items-center">
+                    <div id="search-box" class="hidden sm:flex items-center overflow-hidden transition-all duration-300 w-0 opacity-0 bg-white/10 backdrop-blur-md border border-white/20 rounded-full">
+                        <input id="search-input" type="text" placeholder="Search sneakers..." oninput="handleSearch(this.value)" class="bg-transparent text-xs text-white placeholder-blue-200/70 px-3.5 py-1.5 w-44 focus:outline-none">
+                    </div>
+                    <button onclick="toggleSearch()" aria-label="Search" class="p-2 text-blue-100 hover:text-white hover:bg-white/10 rounded-full transition-all">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Shopping Cart Trigger -->
+                <button onclick="toggleCartDrawer(true)" aria-label="Shopping Cart" class="relative p-2 text-blue-100 hover:text-white hover:bg-white/10 rounded-full transition-all">
+                    <i class="fa-solid fa-cart-shopping text-base"></i>
+                    <span id="cart-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shadow-md transition-transform scale-100">
+                        0
+                    </span>
+                </button>
+
+                <!-- Login | Register -->
+                <div class="hidden sm:flex items-center gap-2.5 text-xs sm:text-sm font-medium text-blue-100">
+                    <button onclick="openAuthModal('login')" class="hover:text-white transition-colors" data-i18n="nav_login">Login</button>
+                    <span class="text-blue-300/40">|</span>
+                    <button onclick="openAuthModal('register')" class="hover:text-white transition-colors" data-i18n="nav_register">Register</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-blue-100 hover:text-white rounded-lg hover:bg-white/10">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-menu" class="hidden md:hidden mt-3 p-4 rounded-2xl bg-blue-950/80 backdrop-blur-xl border border-white/15 space-y-3">
+            <div class="grid grid-cols-2 gap-2 text-sm font-medium">
+                <button onclick="openInfoModal('catalog'); toggleMobileMenu()" class="text-left px-3 py-2 rounded-xl hover:bg-white/10" data-i18n="nav_catalog">Catalog</button>
+                <button onclick="openInfoModal('news'); toggleMobileMenu()" class="text-left px-3 py-2 rounded-xl hover:bg-white/10" data-i18n="nav_news">News</button>
+                <button onclick="openInfoModal('about'); toggleMobileMenu()" class="text-left px-3 py-2 rounded-xl hover:bg-white/10" data-i18n="nav_about">About</button>
+                <button onclick="openInfoModal('contact'); toggleMobileMenu()" class="text-left px-3 py-2 rounded-xl hover:bg-white/10" data-i18n="nav_contact">Contact</button>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs text-blue-200">
+                <button onclick="openAuthModal('login'); toggleMobileMenu()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20" data-i18n="nav_login">Login</button>
+                <button onclick="openAuthModal('register'); toggleMobileMenu()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold" data-i18n="nav_register">Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN HERO PRODUCT SHOWCASE -->
+    <main class="relative z-10 w-full max-w-[1340px] mx-auto px-5 sm:px-10 py-4 lg:py-6 flex-1 flex items-center">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
+
+            <!-- LEFT COLUMN: SNEAKER STAGE & CAROUSEL (7 cols) -->
+            <div class="lg:col-span-7 flex flex-col items-center justify-between relative">
+
+                <!-- Interactive 3D Tilt Sneaker Stage -->
+                <div id="sneaker-stage" class="sneaker-stage relative w-full h-[300px] sm:h-[390px] lg:h-[430px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none">
+
+                    <!-- Giant Background Watermark ("IN STOCK") -->
+                    <div id="watermark-status" class="watermark-text absolute top-4 sm:top-6 inset-x-0 text-center font-bold text-[68px] sm:text-[115px] xl:text-[138px] leading-none tracking-tight uppercase z-0 transition-all duration-500">
+                        IN STOCK
+                    </div>
+
+                    <!-- Realistic Ground Shadow -->
+                    <div class="absolute bottom-6 sm:bottom-8 w-[68%] max-w-[430px] h-7 bg-slate-950/55 rounded-[100%] blur-xl z-0 transition-all duration-500"></div>
+
+                    <!-- High-Detail Dynamic Dual-Sneaker Vector Artwork Container -->
+                    <div id="sneaker-visual-wrapper" class="relative z-10 w-[92%] max-w-[560px] sneaker-float transition-all duration-500">
+                        <!-- Rendered via JavaScript for crisp, multi-layer realistic athletic sneakers -->
+                    </div>
+
+                    <!-- Interactive 360° Drag Hint Pill -->
+                    <div class="absolute bottom-1 right-3 sm:right-8 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-[11px] text-blue-100/80 pointer-events-none">
+                        <i class="fa-solid fa-arrows-rotate text-[10px] text-amber-400"></i>
+                        <span data-i18n="interactive_hint">Hover / Tilt 3D</span>
+                    </div>
+                </div>
+
+                <!-- BOTTOM THUMBNAIL CAROUSEL -->
+                <div class="w-full max-w-[540px] mt-2 sm:mt-4 flex items-center justify-center gap-3 sm:gap-6 z-20">
+                    <!-- Prev Arrow -->
+                    <button onclick="prevShoe()" aria-label="Previous Sneaker" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-white/5 hover:bg-white/20 hover:border-white/50 active:scale-95 flex items-center justify-center text-white transition-all shadow-lg">
+                        <i class="fa-solid fa-chevron-left text-xs sm:text-sm"></i>
+                    </button>
+
+                    <!-- Thumbnail Cards Container -->
+                    <div id="thumbnail-list" class="flex items-center gap-3 sm:gap-5">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- Next Arrow -->
+                    <button onclick="nextShoe()" aria-label="Next Sneaker" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-white/5 hover:bg-white/20 hover:border-white/50 active:scale-95 flex items-center justify-center text-white transition-all shadow-lg">
+                        <i class="fa-solid fa-chevron-right text-xs sm:text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: PRODUCT DETAILS GLASS CARD (5 cols) -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+                <div class="glass-product-card w-full max-w-[440px] rounded-2xl overflow-hidden text-white">
+
+                    <!-- Card Section 1: Title, Category, Price & 5-Star Rating -->
+                    <div class="p-6 sm:p-7 pb-5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h1 id="product-title" class="font-display font-bold text-2xl sm:text-[28px] tracking-wide uppercase leading-tight">
+                                    NIKE WASP 8
+                                </h1>
+                                <p id="product-subtitle" class="text-xs sm:text-sm text-blue-200/85 font-medium mt-0.5" data-i18n="category_running">
+                                    Running Shoes
+                                </p>
+                            </div>
+                            <span id="stock-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                                Ready to Ship
+                            </span>
+                        </div>
+
+                        <!-- Price & Stars Row -->
+                        <div class="mt-4 flex items-center justify-between">
+                            <div id="product-price" class="font-display font-bold text-3xl sm:text-[34px] tracking-tight text-white">
+                                $199
+                            </div>
+                            <div class="flex items-center gap-1 text-amber-400 text-xs sm:text-sm" title="4.9 / 5.0 Customer Rating">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Section 2: Description Block (Subtle darker inner band matching reference) -->
+                    <div class="px-6 sm:px-7 py-5 bg-blue-950/25 border-y border-white/10">
+                        <h2 class="text-xs sm:text-sm font-bold tracking-wide text-white mb-2" data-i18n="description_label">
+                            Description
+                        </h2>
+                        <p id="product-description" class="text-xs leading-relaxed text-blue-100/85 font-normal">
+                            Engineered for explosive responsiveness and all-day street comfort. Featuring breathable Fly-mesh uppers, high-traction waffle outsole, and dynamic Zoom-cushioning tailored for runners who demand speed and standout style.
+                        </p>
+                    </div>
+
+                    <!-- Card Section 3: Size, Quantity, Color Selectors -->
+                    <div class="px-6 sm:px-7 py-5 space-y-4">
+
+                        <!-- Size Selector Row -->
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                            <span class="text-xs sm:text-sm font-bold text-white mr-1" data-i18n="size_label">Size:</span>
+                            <div id="size-options" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <!-- Sizes generated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Quantity Selector Row -->
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs sm:text-sm font-bold text-white" data-i18n="qty_label">Qty:</span>
+                            <div class="inline-flex items-center rounded-lg bg-white/10 border border-white/15 p-0.5">
+                                <button onclick="updateQty(-1)" aria-label="Decrease quantity" class="w-7 h-7 rounded-md hover:bg-white/15 flex items-center justify-center text-xs transition-colors">
+                                    <i class="fa-solid fa-minus text-[10px]"></i>
+                                </button>
+                                <span id="qty-value" class="w-8 text-center text-xs sm:text-sm font-bold select-none">1</span>
+                                <button onclick="updateQty(1)" aria-label="Increase quantity" class="w-7 h-7 rounded-md hover:bg-white/15 flex items-center justify-center text-xs transition-colors">
+                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Color Swatches Row -->
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs sm:text-sm font-bold text-white" data-i18n="color_label">Color:</span>
+                            <div id="color-swatches" class="flex items-center gap-2.5">
+                                <!-- Swatches generated by JS -->
+                            </div>
+                            <span id="selected-color-name" class="text-[11px] text-blue-200/80 ml-1 font-medium">Royal / Volt</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Section 4: Action Footer (+ ADD TO CART) -->
+                    <div class="px-6 sm:px-7 py-4 bg-blue-950/20 border-t border-white/10 flex items-center justify-between">
+                        <button onclick="toggleWishlist()" id="wishlist-btn" class="text-xs text-blue-200 hover:text-rose-400 flex items-center gap-1.5 transition-colors">
+                            <i class="fa-regular fa-heart"></i>
+                            <span data-i18n="save_btn">Save</span>
+                        </button>
+
+                        <button id="add-to-cart-btn" onclick="addToCart()" class="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 hover:bg-amber-400 text-white hover:text-slate-950 font-bold text-xs tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-amber-400/30 active:scale-95">
+                            <i class="fa-solid fa-plus text-[11px] transition-transform group-hover:rotate-90"></i>
+                            <span data-i18n="add_to_cart">ADD TO CART</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER BAR: LANGUAGE SWITCHER (FR / EN) -->
+    <footer class="relative z-20 w-full max-w-[1340px] mx-auto px-5 sm:px-10 pb-6 pt-2 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-3 font-bold tracking-wider">
+            <button id="lang-fr" onclick="setLanguage('fr')" class="text-blue-300/60 hover:text-white transition-colors">FR</button>
+            <button id="lang-en" onclick="setLanguage('en')" class="text-white underline underline-offset-4 decoration-amber-400 decoration-2 transition-colors">EN</button>
+        </div>
+
+        <p class="text-[11px] text-blue-200/50 hidden sm:block">
+            © 2026 Smart look Athletics. Free express shipping on orders over $150.
+        </p>
+    </footer>
+
+    <!-- SLIDE-OVER SHOPPING CART DRAWER -->
+    <div id="cart-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#0a367a]/95 backdrop-blur-2xl border-l border-white/15 z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between shadow-2xl">
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bag-shopping text-amber-400 text-lg"></i>
+                <h3 class="font-display font-bold text-xl tracking-wide uppercase" data-i18n="cart_title">Your Sneaker Bag</h3>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Populated dynamically -->
+        </div>
+
+        <!-- Drawer Footer / Checkout -->
+        <div class="p-6 border-t border-white/10 bg-blue-950/40 space-y-4">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-blue-200" data-i18n="subtotal_label">Subtotal</span>
+                <span id="cart-subtotal" class="font-display font-bold text-2xl text-white">$0</span>
+            </div>
+            <button onclick="handleCheckout()" id="checkout-btn" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-amber-400/20 transition-all active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none">
+                <span data-i18n="checkout_btn">Proceed to Checkout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- INFO & AUTH MODAL -->
+    <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
+        <div class="w-full max-w-md rounded-2xl bg-[#0e4496] border border-white/20 p-6 sm:p-7 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 border border-amber-400/40 text-white shadow-2xl backdrop-blur-md">
+            <div class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center text-xs font-bold">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <p id="toast-title" class="text-xs font-bold">Added to Bag</p>
+                <p id="toast-msg" class="text-[11px] text-slate-300">Nike Wasp 8 (Size 11.5)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. SNEAKER CATALOG & COLORWAY DATA
+        // ==========================================
+        const sneakersData = [
+            {
+                id: 'crimson-blaze',
+                name: 'NIKE BLAZE PRO',
+                category: 'Track & Speed',
+                price: 185,
+                description: 'Built for high-velocity sprint transitions with a featherweight crimson knit upper, carbon-infused midfoot plate, and aggressive dual-density traction pods.',
+                watermark: 'IN STOCK',
+                inStock: true,
+                sizes: [
+                    { label: '7', available: true },
+                    { label: '8', available: true },
+                    { label: '9', available: true },
+                    { label: '9.5', available: true },
+                    { label: '10', available: false },
+                    { label: '11', available: true },
+                    { label: '11.5', available: true }
+                ],
+                defaultSize: '9.5',
+                colorways: [
+                    {
+                        name: 'Crimson / Onyx',
+                        swatch: '#dc2626',
+                        upperMain: '#c81e2b',
+                        upperDark: '#7f111a',
+                        swoosh: '#111827',
+                        midsole: '#18181b',
+                        outsole: '#dc2626',
+                        laces: '#991b1b',
+                        bgStart: '#4c0b16',
+                        bgEnd: '#881326',
+                        glow: '#ef4444'
+                    },
+                    {
+                        name: 'Royal / Volt',
+                        swatch: '#2563eb',
+                        upperMain: '#1d56c4',
+                        upperDark: '#0d2b6b',
+                        swoosh: '#d9f900',
+                        midsole: '#d9f900',
+                        outsole: '#94a3b8',
+                        laces: '#103482',
+                        bgStart: '#072f6b',
+                        bgEnd: '#0b469e',
+                        glow: '#3b82f6'
+                    },
+                    {
+                        name: 'Stealth Black',
+                        swatch: '#111827',
+                        upperMain: '#1f2937',
+                        upperDark: '#090d16',
+                        swoosh: '#f59e0b',
+                        midsole: '#111827',
+                        outsole: '#f59e0b',
+                        laces: '#374151',
+                        bgStart: '#0b1120',
+                        bgEnd: '#1e293b',
+                        glow: '#f59e0b'
+                    }
+                ]
+            },
+            {
+                id: 'nike-wasp-8',
+                name: 'NIKE WASP 8',
+                category: 'Running Shoes',
+                price: 199,
+                description: 'The model you are looking at is available nearby. Engineered with dynamic Flywire support, ultra-plush Volt Zoom foam, and breathable contoured mesh for effortless daily miles.',
+                watermark: 'IN STOCK',
+                inStock: true,
+                sizes: [
+                    { label: '7', available: false },
+                    { label: '8', available: true },
+                    { label: '9', available: false },
+                    { label: '9.5', available: true },
+                    { label: '10', available: false },
+                    { label: '11', available: true },
+                    { label: '11.5', available: true }
+                ],
+                defaultSize: '11.5',
+                colorways: [
+                    {
+                        name: 'Royal / Volt',
+                        swatch: '#3b82f6',
+                        upperMain: '#1b55c7',
+                        upperDark: '#0b255e',
+                        swoosh: '#d9f900',
+                        midsole: '#d9f900',
+                        outsole: '#cbd5e1',
+                        laces: '#113687',
+                        bgStart: '#072f6b',
+                        bgEnd: '#0b469e',
+                        glow: '#2563eb'
+                    },
+                    {
+                        name: 'Volt Electric',
+                        swatch: '#d9f900',
+                        upperMain: '#a3e635',
+                        upperDark: '#365314',
+                        swoosh: '#0f172a',
+                        midsole: '#ffffff',
+                        outsole: '#1e293b',
+                        laces: '#65a30d',
+                        bgStart: '#073566',
+                        bgEnd: '#0c528c',
+                        glow: '#bef264'
+                    },
+                    {
+                        name: 'Crimson Red',
+                        swatch: '#991b1b',
+                        upperMain: '#b91c1c',
+                        upperDark: '#450a0a',
+                        swoosh: '#facc15',
+                        midsole: '#f8fafc',
+                        outsole: '#991b1b',
+                        laces: '#7f1d1d',
+                        bgStart: '#082c66',
+                        bgEnd: '#163b82',
+                        glow: '#f43f5e'
+                    },
+                    {
+                        name: 'Onyx Black',
+                        swatch: '#090d16',
+                        upperMain: '#1e293b',
+                        upperDark: '#020617',
+                        swoosh: '#38bdf8',
+                        midsole: '#0f172a',
+                        outsole: '#38bdf8',
+                        laces: '#334155',
+                        bgStart: '#051e47',
+                        bgEnd: '#0a3375',
+                        glow: '#38bdf8'
+                    }
+                ]
+            },
+            {
+                id: 'arctic-court',
+                name: 'NIKE COURT AIR',
+                category: 'Court & Lifestyle',
+                price: 175,
+                description: 'Crisp full-grain leather paired with heritage navy stripes and perforated toe-box ventilation. Delivers timeless court aesthetics with modern cloud-step heel cushioning.',
+                watermark: 'IN STOCK',
+                inStock: true,
+                sizes: [
+                    { label: '7', available: true },
+                    { label: '8', available: true },
+                    { label: '9', available: true },
+                    { label: '9.5', available: false },
+                    { label: '10', available: true },
+                    { label: '11', available: true },
+                    { label: '11.5', available: false }
+                ],
+                defaultSize: '10',
+                colorways: [
+                    {
+                        name: 'Arctic / Navy',
+                        swatch: '#f8fafc',
+                        upperMain: '#f1f5f9',
+                        upperDark: '#cbd5e1',
+                        swoosh: '#1e3a8a',
+                        midsole: '#ffffff',
+                        outsole: '#1e3a8a',
+                        laces: '#1e40af',
+                        bgStart: '#083273',
+                        bgEnd: '#0f4ba8',
+                        glow: '#93c5fd'
+                    },
+                    {
+                        name: 'Royal Blue',
+                        swatch: '#2563eb',
+                        upperMain: '#2563eb',
+                        upperDark: '#1e3a8a',
+                        swoosh: '#ffffff',
+                        midsole: '#f8fafc',
+                        outsole: '#1d4ed8',
+                        laces: '#1d4ed8',
+                        bgStart: '#072f6b',
+                        bgEnd: '#0b469e',
+                        glow: '#60a5fa'
+                    },
+                    {
+                        name: 'Obsidian',
+                        swatch: '#111827',
+                        upperMain: '#18181b',
+                        upperDark: '#09090b',
+                        swoosh: '#ffffff',
+                        midsole: '#e4e4e7',
+                        outsole: '#18181b',
+                        laces: '#27272a',
+                        bgStart: '#092554',
+                        bgEnd: '#103c85',
+                        glow: '#94a3b8'
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. TRANSLATIONS (EN / FR)
+        // ==========================================
+        const i18n = {
+            en: {
+                nav_catalog: 'Catalog',
+                nav_news: 'News',
+                nav_about: 'About',
+                nav_contact: 'Contact',
+                nav_login: 'Login',
+                nav_register: 'Register',
+                interactive_hint: 'Hover / Tilt 3D',
+                description_label: 'Description',
+                size_label: 'Size:',
+                qty_label: 'Qty:',
+                color_label: 'Color:',
+                save_btn: 'Save',
+                add_to_cart: 'ADD TO CART',
+                cart_title: 'Your Sneaker Bag',
+                subtotal_label: 'Subtotal',
+                checkout_btn: 'Proceed to Checkout',
+                in_stock: 'IN STOCK',
+                limited_stock: 'LOW STOCK'
+            },
+            fr: {
+                nav_catalog: 'Catalogue',
+                nav_news: 'Nouveautés',
+                nav_about: 'À propos',
+                nav_contact: 'Contact',
+                nav_login: 'Connexion',
+                nav_register: 'S’inscrire',
+                interactive_hint: 'Inclinaison 3D',
+                description_label: 'Description',
+                size_label: 'Taille:',
+                qty_label: 'Qté:',
+                color_label: 'Couleur:',
+                save_btn: 'Favoris',
+                add_to_cart: 'AJOUTER AU PANIER',
+                cart_title: 'Votre Panier',
+                subtotal_label: 'Sous-total',
+                checkout_btn: 'Passer la commande',
+                in_stock: 'EN STOCK',
+                limited_stock: 'STOCK LIMITÉ'
+            }
+        };
+
+        // ==========================================
+        // 3. APPLICATION STATE
+        // ==========================================
+        let state = {
+            currentShoeIndex: 1, // Start on 'NIKE WASP 8' (center hero shoe like reference)
+            currentColorIndex: 0,
+            selectedSize: '11.5',
+            qty: 1,
+            lang: 'en',
+            cart: [],
+            wishlist: []
+        };
+
+        // ==========================================
+        // 4. HIGH-DETAIL PAIR OF SNEAKERS SVG GENERATOR
+        // ==========================================
+        function generateDualSneakerSVG(colors, uniqueId = 'main') {
+            return `
+            <svg viewBox="0 0 640 340" class="w-full h-auto drop-shadow-[0_24px_26px_rgba(3,15,38,0.65)]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="upperGradMain-${uniqueId}" x1="0%" y1="0%" x2="100%" y2="85%">
+                        <stop offset="0%" stop-color="${colors.upperMain}" />
+                        <stop offset="65%" stop-color="${colors.upperMain}" />
+                        <stop offset="100%" stop-color="${colors.upperDark}" />
+                    </linearGradient>
+                    <linearGradient id="upperGradBack-${uniqueId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${colors.upperDark}" />
+                        <stop offset="100%" stop-color="#061229" />
+                    </linearGradient>
+                    <linearGradient id="soleSheen-${uniqueId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="${colors.midsole}" />
+                        <stop offset="100%" stop-color="${colors.outsole}" />
+                    </linearGradient>
+                </defs>
+
+                <!-- BACK / LEFT SHOE (Slightly offset behind for authentic 3/4 pair perspective) -->
+                <g transform="translate(-52, -16) scale(0.94)">
+                    <!-- Outsole Lug Teeth -->
+                    <path d="M58 265 L82 272 L106 266 L132 273 L158 267 L186 274 L218 268 L254 275 L292 269 L330 274 L368 268 L405 272 L438 262 L442 250 L54 252 Z" fill="${colors.midsole}" opacity="0.92"/>
+                    <!-- Midsole -->
+                    <path d="M48 246 C52 260, 115 268, 230 266 C335 264, 415 262, 446 246 L440 226 C355 236, 175 238, 54 232 Z" fill="${colors.midsole}"/>
+                    <!-- Speckled Foam Detail -->
+                    <path d="M235 245 C315 243, 395 240, 442 232 L445 246 C395 258, 315 262, 235 264 Z" fill="${colors.outsole}" opacity="0.88"/>
+                    <!-- Shoe Upper Body -->
+                    <path d="M54 234 C46 212, 74 185, 136 164 C188 146, 224 114, 252 84 C264 72, 282 76, 294 94 C312 118, 344 128, 382 118 C402 112, 418 118, 424 138 C432 166, 438 202, 440 228 C345 238, 165 240, 54 234 Z" fill="url(#upperGradMain-${uniqueId})"/>
+                    <!-- Inner Collar Lining -->
+                    <path d="M286 92 C310 116, 345 126, 386 115 C398 112, 408 118, 412 128 C372 142, 322 138, 282 104 Z" fill="#071329"/>
+                    <!-- Tongue & Tag -->
+                    <path d="M242 92 L262 66 C272 60, 286 64, 290 78 L280 105 Z" fill="${colors.upperDark}"/>
+                    <rect x="260" y="72" width="20" height="8" rx="2" transform="rotate(-18 260 72)" fill="${colors.swoosh}"/>
+                    <!-- Dynamic Laces -->
+                    <g stroke="${colors.laces}" stroke-width="5.5" stroke-linecap="round">
+                        <path d="M164 156 C182 148, 200 150, 212 158"/>
+                        <path d="M184 142 C202 134, 220 136, 232 144"/>
+                        <path d="M204 127 C222 119, 240 121, 252 129"/>
+                        <path d="M224 112 C242 104, 258 106, 270 114"/>
+                    </g>
+                    <!-- Iconic Swoosh -->
+                    <path d="M238 176 C225 196, 244 214, 278 206 C318 196, 364 174, 396 154 C356 170, 308 184, 272 188 C254 190, 245 184, 250 172 Z" fill="${colors.swoosh}"/>
+                </g>
+
+                <!-- FOREGROUND / RIGHT HERO SHOE -->
+                <g transform="translate(88, 12)">
+                    <!-- Aggressive Trail/Runner Outsole Grip -->
+                    <path d="M56 268 L76 277 L98 269 L124 278 L152 270 L182 279 L214 271 L248 279 L286 272 L324 278 L362 271 L400 276 L436 266 L444 252 L54 254 Z" fill="${colors.midsole}"/>
+                    <!-- Sculpted Midsole -->
+                    <path d="M46 248 C50 264, 120 272, 238 270 C342 268, 422 265, 452 248 L444 224 C355 236, 175 240, 52 234 Z" fill="url(#soleSheen-${uniqueId})"/>
+                    <!-- Contrast Heel Wedge & Speckled Texture -->
+                    <path d="M242 244 C324 242, 402 236, 446 226 L452 248 C412 262, 330 266, 242 268 Z" fill="${colors.outsole}"/>
+                    <g fill="#475569" opacity="0.45">
+                        <circle cx="268" cy="256" r="2.2"/><circle cx="294" cy="252" r="1.8"/><circle cx="318" cy="259" r="2.5"/>
+                        <circle cx="346" cy="250" r="2"/><circle cx="375" cy="257" r="2.3"/><circle cx="404" cy="249" r="1.8"/>
+                        <circle cx="426" cy="254" r="2.1"/><circle cx="282" cy="262" r="1.6"/><circle cx="360" cy="261" r="1.7"/>
+                    </g>
+
+                    <!-- Main Sculpted Upper Silhouette -->
+                    <path d="M52 236 C44 212, 74 184, 138 162 C192 144, 230 110, 260 78 C272 66, 290 70, 304 90 C322 116, 356 126, 396 114 C416 108, 432 116, 438 136 C446 166, 450 202, 446 228 C348 238, 165 242, 52 236 Z" fill="url(#upperGradMain-${uniqueId})"/>
+
+                    <!-- Heel Counter Accent Panel -->
+                    <path d="M362 178 L438 142 C446 168, 448 202, 445 226 L352 232 Z" fill="${colors.midsole}" opacity="0.92"/>
+                    <path d="M376 184 L436 155 L441 218 L368 224 Z" fill="${colors.upperDark}" opacity="0.35"/>
+
+                    <!-- Collar & Plush Ankle Padding -->
+                    <path d="M294 88 C320 114, 358 124, 400 112 C412 108, 422 114, 426 126 C384 142, 330 136, 290 100 Z" fill="#061024"/>
+                    <path d="M298 94 C324 118, 360 126, 402 114" fill="none" stroke="${colors.swoosh}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+
+                    <!-- Flywire Ribbed Side Struts -->
+                    <g stroke="${colors.upperDark}" stroke-width="2.2" opacity="0.55">
+                        <path d="M168 156 L192 234"/>
+                        <path d="M194 142 L222 232"/>
+                        <path d="M220 126 L252 230"/>
+                        <path d="M246 110 L282 228"/>
+                    </g>
+
+                    <!-- Tongue & Branded Tongue Tab -->
+                    <path d="M248 88 L270 60 C280 54, 294 58, 298 74 L288 102 Z" fill="${colors.upperDark}"/>
+                    <rect x="268" y="67" width="22" height="9" rx="2.5" transform="rotate(-18 268 67)" fill="${colors.swoosh}"/>
+
+                    <!-- Woven Athletic Laces -->
+                    <g stroke="#09152e" stroke-width="7" stroke-linecap="round">
+                        <path d="M158 158 C178 148, 198 150, 212 160"/>
+                        <path d="M180 143 C200 133, 220 135, 234 145"/>
+                        <path d="M202 127 C222 117, 242 119, 256 129"/>
+                        <path d="M224 111 C244 101, 262 103, 276 113"/>
+                    </g>
+                    <g stroke="${colors.laces}" stroke-width="4.5" stroke-linecap="round">
+                        <path d="M158 158 C178 148, 198 150, 212 160"/>
+                        <path d="M180 143 C200 133, 220 135, 234 145"/>
+                        <path d="M202 127 C222 117, 242 119, 256 129"/>
+                        <path d="M224 111 C244 101, 262 103, 276 113"/>
+                    </g>
+
+                    <!-- Signature Dynamic Swoosh -->
+                    <path d="M236 174 C220 198, 242 218, 280 208 C324 196, 372 172, 406 150 C364 168, 312 184, 274 188 C254 190, 244 184, 250 170 Z" fill="${colors.swoosh}"/>
+
+                    <!-- Subtle Toe Cap Highlight -->
+                    <path d="M62 218 C88 192, 134 176, 178 172" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.22"/>
+                </g>
+            </svg>`;
+        }
+
+        // ==========================================
+        // 5. RENDER & UI SYNCHRONIZATION
+        // ==========================================
+        function renderApp(animateShoe = false) {
+            const shoe = sneakersData[state.currentShoeIndex];
+            const activeColor = shoe.colorways[state.currentColorIndex] || shoe.colorways[0];
+
+            // 1. Update Dynamic Background Gradient & Glow
+            document.documentElement.style.setProperty('--bg-start', activeColor.bgStart);
+            document.documentElement.style.setProperty('--bg-end', activeColor.bgEnd);
+            document.getElementById('ambient-glow').style.backgroundColor = activeColor.glow;
+
+            // 2. Render Hero Sneaker Artwork
+            const wrapper = document.getElementById('sneaker-visual-wrapper');
+            if (animateShoe) {
+                wrapper.classList.add('sneaker-exit');
+                setTimeout(() => {
+                    wrapper.innerHTML = generateDualSneakerSVG(activeColor, 'hero');
+                    wrapper.classList.remove('sneaker-exit');
+                }, 180);
+            } else {
+                wrapper.innerHTML = generateDualSneakerSVG(activeColor, 'hero');
+            }
+
+            // 3. Update Text Details
+            document.getElementById('product-title').textContent = shoe.name;
+            document.getElementById('product-subtitle').textContent = shoe.category;
+            document.getElementById('product-price').textContent = `$${shoe.price}`;
+            document.getElementById('product-description').textContent = shoe.description;
+            document.getElementById('selected-color-name').textContent = activeColor.name;
+
+            // 4. Update Watermark & Stock Status
+            const sizeObj = shoe.sizes.find(s => s.label === state.selectedSize);
+            const isSizeAvailable = sizeObj ? sizeObj.available : true;
+            const watermarkEl = document.getElementById('watermark-status');
+            const stockPillEl = document.getElementById('stock-pill');
+
+            if (isSizeAvailable) {
+                watermarkEl.textContent = i18n[state.lang].in_stock;
+                stockPillEl.textContent = state.lang === 'en' ? 'Ready to Ship' : 'Prêt à expédier';
+                stockPillEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30';
+            } else {
+                watermarkEl.textContent = i18n[state.lang].limited_stock;
+                stockPillEl.textContent = state.lang === 'en' ? 'Low Stock' : 'Stock faible';
+                stockPillEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30';
+            }
+
+            // 5. Render Size Selector Pills
+            const sizeContainer = document.getElementById('size-options');
+            sizeContainer.innerHTML = shoe.sizes.map(s => {
+                const isSelected = s.label === state.selectedSize;
+                let btnClasses = 'px-2.5 py-1 rounded-full text-xs font-bold transition-all duration-200 ';
+                if (isSelected) {
+                    btnClasses += 'bg-amber-400 text-slate-950 shadow-md shadow-amber-400/30 scale-105';
+                } else if (s.available) {
+                    btnClasses += 'text-white hover:bg-white/15';
+                } else {
+                    btnClasses += 'text-blue-200/35 hover:text-blue-200/60';
+                }
+                return `<button onclick="selectSize('${s.label}')" class="${btnClasses}">${s.label}</button>`;
+            }).join('');
+
+            // 6. Update Quantity Display
+            document.getElementById('qty-value').textContent = state.qty;
+
+            // 7. Render Color Swatches
+            const colorContainer = document.getElementById('color-swatches');
+            colorContainer.innerHTML = shoe.colorways.map((c, idx) => {
+                const isSelected = idx === state.currentColorIndex;
+                return `
+                <button
+                    onclick="selectColor(${idx})"
+                    title="${c.name}"
+                    aria-label="Color ${c.name}"
+                    class="w-4 h-4 sm:w-[18px] sm:h-[18px] rounded-full transition-all duration-200 focus:outline-none ${isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-[#1253b5] scale-110' : 'opacity-80 hover:opacity-100 hover:scale-110'}"
+                    style="background-color: ${c.swatch};"
+                ></button>`;
+            }).join('');
+
+            // 8. Render Bottom Carousel Thumbnails
+            const thumbList = document.getElementById('thumbnail-list');
+            thumbList.innerHTML = sneakersData.map((item, idx) => {
+                const isActive = idx === state.currentShoeIndex;
+                const thumbColor = isActive ? activeColor : item.colorways[0];
+                return `
+                <button
+                    onclick="selectShoe(${idx})"
+                    aria-label="Select ${item.name}"
+                    class="group relative w-24 h-20 sm:w-28 sm:h-24 rounded-2xl p-2 flex items-center justify-center transition-all duration-300 ${
+                        isActive
+                            ? 'bg-blue-500/35 border border-white/25 shadow-[0_14px_30px_rgba(3,16,42,0.45)] scale-105'
+                            : 'bg-transparent hover:bg-white/10 border border-transparent opacity-80 hover:opacity-100'
+                    }"
+                >
+                    <div class="w-full transform group-hover:scale-105 transition-transform duration-300">
+                        ${generateDualSneakerSVG(thumbColor, `thumb-${idx}`)}
+                    </div>
+                </button>`;
+            }).join('');
+
+            // 9. Update Wishlist Icon State
+            const wishKey = `${shoe.id}-${activeColor.name}`;
+            const isWished = state.wishlist.includes(wishKey);
+            const wishBtn = document.getElementById('wishlist-btn');
+            wishBtn.innerHTML = isWished
+                ? `<i class="fa-solid fa-heart text-rose-400"></i> <span class="text-rose-300">${state.lang === 'en' ? 'Saved' : 'Enregistré'}</span>`
+                : `<i class="fa-regular fa-heart"></i> <span>${i18n[state.lang].save_btn}</span>`;
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE CONTROLS & EVENTS
+        // ==========================================
+        function selectShoe(index) {
+            if (index === state.currentShoeIndex) return;
+            state.currentShoeIndex = index;
+            state.currentColorIndex = 0;
+            state.selectedSize = sneakersData[index].defaultSize;
+            state.qty = 1;
+            renderApp(true);
+        }
+
+        function prevShoe() {
+            const nextIdx = (state.currentShoeIndex - 1 + sneakersData.length) % sneakersData.length;
+            selectShoe(nextIdx);
+        }
+
+        function nextShoe() {
+            const nextIdx = (state.currentShoeIndex + 1) % sneakersData.length;
+            selectShoe(nextIdx);
+        }
+
+        function selectColor(colorIdx) {
+            state.currentColorIndex = colorIdx;
+            renderApp(true);
+        }
+
+        function selectSize(sizeLabel) {
+            state.selectedSize = sizeLabel;
+            renderApp(false);
+        }
+
+        function updateQty(delta) {
+            state.qty = Math.max(1, Math.min(10, state.qty + delta));
+            document.getElementById('qty-value').textContent = state.qty;
+        }
+
+        function resetShowcase() {
+            state.currentShoeIndex = 1;
+            state.currentColorIndex = 0;
+            state.selectedSize = '11.5';
+            state.qty = 1;
+            renderApp(true);
+        }
+
+        // 3D Interactive Tilt on Mouse Move / Touch Move
+        const stage = document.getElementById('sneaker-stage');
+        const visualWrapper = document.getElementById('sneaker-visual-wrapper');
+
+        stage.addEventListener('mousemove', (e) => {
+            const rect = stage.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            const rotateY = x * 24;
+            const rotateX = -y * 16;
+            visualWrapper.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+        });
+
+        stage.addEventListener('mouseleave', () => {
+            visualWrapper.style.transform = '';
+        });
+
+        // Swipe Support for Mobile Carousel
+        let touchStartX = 0;
+        stage.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        stage.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 45) nextShoe();
+            if (touchEndX - touchStartX > 45) prevShoe();
+        }, { passive: true });
+
+        // ==========================================
+        // 7. SHOPPING CART & WISHLIST LOGIC
+        // ==========================================
+        function addToCart() {
+            const shoe = sneakersData[state.currentShoeIndex];
+            const color = shoe.colorways[state.currentColorIndex];
+            const cartItemKey = `${shoe.id}-${color.name}-${state.selectedSize}`;
+
+            const existing = state.cart.find(item => item.key === cartItemKey);
+            if (existing) {
+                existing.qty += state.qty;
+            } else {
+                state.cart.push({
+                    key: cartItemKey,
+                    name: shoe.name,
+                    price: shoe.price,
+                    size: state.selectedSize,
+                    colorName: color.name,
+                    colors: color,
+                    qty: state.qty
+                });
+            }
+
+            updateCartUI();
+            showToast(
+                state.lang === 'en' ? 'Added to Cart!' : 'Ajouté au panier !',
+                `${shoe.name} • ${color.name} (US ${state.selectedSize}) ×${state.qty}`
+            );
+        }
+
+        function updateCartItemQty(key, delta) {
+            const idx = state.cart.findIndex(i => i.key === key);
+            if (idx === -1) return;
+            state.cart[idx].qty += delta;
+            if (state.cart[idx].qty <= 0) {
+                state.cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            const badge = document.getElementById('cart-badge');
+            badge.textContent = totalItems;
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+
+            document.getElementById('cart-subtotal').textContent = `$${subtotal}`;
+            document.getElementById('checkout-btn').disabled = state.cart.length === 0;
+
+            const container = document.getElementById('cart-items-container');
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center py-12 text-blue-200/70">
+                    <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-shoe-prints text-2xl text-blue-300/60"></i>
+                    </div>
+                    <p class="font-semibold text-sm">${state.lang === 'en' ? 'Your sneaker bag is empty' : 'Votre panier est vide'}</p>
+                    <p class="text-xs mt-1 text-blue-200/50">${state.lang === 'en' ? 'Pick your favorite colorway and hit Add to Cart.' : 'Choisissez votre modèle préféré.'}</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = state.cart.map((item, idx) => `
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/10 border border-white/10">
+                    <div class="w-20 h-16 rounded-xl bg-blue-950/50 p-1.5 flex items-center justify-center shrink-0">
+                        ${generateDualSneakerSVG(item.colors, `cart-${idx}`)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-display font-bold text-sm tracking-wide uppercase truncate">${item.name}</h4>
+                        <p class="text-[11px] text-blue-200/80">${item.colorName} • Size <span class="text-amber-400 font-bold">${item.size}</span></p>
+                        <div class="mt-2 flex items-center justify-between">
+                            <span class="font-bold text-sm text-white">$${item.price * item.qty}</span>
+                            <div class="flex items-center gap-2 bg-blue-950/50 rounded-lg px-2 py-0.5 border border-white/10">
+                                <button onclick="updateCartItemQty('${item.key}', -1)" class="text-xs hover:text-amber-400 px-1">-</button>
+                                <span class="text-xs font-bold">${item.qty}</span>
+                                <button onclick="updateCartItemQty('${item.key}', 1)" class="text-xs hover:text-amber-400 px-1">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            const overlay = document.getElementById('cart-overlay');
+            if (open) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => {
+                    overlay.classList.remove('opacity-0');
+                    drawer.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                overlay.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function handleCheckout() {
+            toggleCartDrawer(false);
+            state.cart = [];
+            updateCartUI();
+            showToast(
+                state.lang === 'en' ? 'Order Confirmed!' : 'Commande confirmée !',
+                state.lang === 'en' ? 'Thank you for shopping at Smart look.' : 'Merci pour votre achat chez Smart look.'
+            );
+        }
+
+        function toggleWishlist() {
+            const shoe = sneakersData[state.currentShoeIndex];
+            const color = shoe.colorways[state.currentColorIndex];
+            const key = `${shoe.id}-${color.name}`;
+            const idx = state.wishlist.indexOf(key);
+            if (idx > -1) {
+                state.wishlist.splice(idx, 1);
+            } else {
+                state.wishlist.push(key);
+                showToast('Saved to Wishlist', `${shoe.name} (${color.name})`);
+            }
+            renderApp(false);
+        }
+
+        // ==========================================
+        // 8. LANGUAGE SWITCHER, SEARCH & MODALS
+        // ==========================================
+        function setLanguage(lang) {
+            state.lang = lang;
+            document.getElementById('lang-en').className = lang === 'en'
+                ? 'text-white underline underline-offset-4 decoration-amber-400 decoration-2 transition-colors'
+                : 'text-blue-300/60 hover:text-white transition-colors';
+            document.getElementById('lang-fr').className = lang === 'fr'
+                ? 'text-white underline underline-offset-4 decoration-amber-400 decoration-2 transition-colors'
+                : 'text-blue-300/60 hover:text-white transition-colors';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) el.textContent = i18n[lang][key];
+            });
+
+            renderApp(false);
+            updateCartUI();
+        }
+
+        function toggleSearch() {
+            const box = document.getElementById('search-box');
+            const input = document.getElementById('search-input');
+            if (box.classList.contains('w-0')) {
+                box.classList.remove('hidden', 'w-0', 'opacity-0');
+                box.classList.add('w-44', 'opacity-100', 'mr-2');
+                input.focus();
+            } else {
+                box.classList.add('w-0', 'opacity-0');
+                box.classList.remove('w-44', 'opacity-100', 'mr-2');
+            }
+        }
+
+        function handleSearch(query) {
+            const q = query.trim().toLowerCase();
+            if (!q) return;
+            const foundIdx = sneakersData.findIndex(s =>
+                s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
+            );
+            if (foundIdx !== -1 && foundIdx !== state.currentShoeIndex) {
+                selectShoe(foundIdx);
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function openInfoModal(type) {
+            const modal = document.getElementById('app-modal');
+            const content = document.getElementById('modal-content');
+            const templates = {
+                catalog: `
+                    <h3 class="font-display font-bold text-2xl uppercase mb-2">2026 Sneaker Catalog</h3>
+                    <p class="text-xs text-blue-200 mb-4">Click any silhouette below to load it directly into the 3D showcase stage.</p>
+                    <div class="space-y-2.5">
+                        ${sneakersData.map((s, i) => `
+                            <button onclick="selectShoe(${i}); closeModal();" class="w-full flex items-center justify-between p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-left transition-all">
+                                <div>
+                                    <div class="font-display font-bold text-sm uppercase">${s.name}</div>
+                                    <div class="text-[11px] text-blue-200">${s.category} • ${s.colorways.length} Colorways</div>
+                                </div>
+                                <span class="font-display font-bold text-amber-400 text-lg">$${s.price}</span>
+                            </button>
+                        `).join('')}
+                    </div>`,
+                news: `
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase">Drop Alert</span>
+                    <h3 class="font-display font-bold text-2xl uppercase mt-2 mb-2">NIKE WASP 8 "VOLT EDITION"</h3>
+                    <p class="text-xs leading-relaxed text-blue-100/90 mb-4">Our latest flagship runner combines recycled aerospace mesh with responsive Volt Zoom cushioning. Now available in local flagship stores and online with free express delivery.</p>
+                    <button onclick="selectShoe(1); closeModal();" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs uppercase">Explore Wasp 8</button>`,
+                about: `
+                    <h3 class="font-display font-bold text-2xl uppercase mb-2">About Smart look</h3>
+                    <p class="text-xs leading-relaxed text-blue-100/90">Smart look curates limited-release athletic footwear with an interactive digital showroom experience. Every pair is 100% authenticated and inspected before dispatch.</p>`,
+                contact: `
+                    <h3 class="font-display font-bold text-2xl uppercase mb-2">Store Concierge</h3>
+                    <p class="text-xs text-blue-200 mb-4">Need sizing advice or local store availability? Send us a quick message.</p>
+                    <form onsubmit="event.preventDefault(); closeModal(); showToast('Message Sent', 'Our sneaker specialist will reply shortly.');" class="space-y-3">
+                        <input type="email" required placeholder="Your email address" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-amber-400">
+                        <textarea rows="3" required placeholder="Ask about sizing or nearby stock..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-amber-400"></textarea>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs uppercase">Send Message</button>
+                    </form>`
+            };
+            content.innerHTML = templates[type] || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openAuthModal(mode) {
+            const modal = document.getElementById('app-modal');
+            const content = document.getElementById('modal-content');
+            const isLogin = mode === 'login';
+            content.innerHTML = `
+                <h3 class="font-display font-bold text-2xl uppercase mb-1">${isLogin ? 'Welcome Back' : 'Join Smart look'}</h3>
+                <p class="text-xs text-blue-200 mb-4">${isLogin ? 'Sign in to access saved sizes & express checkout.' : 'Create an account for early access to limited sneaker drops.'}</p>
+                <form onsubmit="event.preventDefault(); closeModal(); showToast('${isLogin ? 'Signed In' : 'Account Created'}', 'Welcome to Smart look!');" class="space-y-3">
+                    ${!isLogin ? '<input type="text" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-amber-400">' : ''}
+                    <input type="email" required placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-amber-400">
+                    <input type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-amber-400">
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition-colors">
+                        ${isLogin ? 'Login' : 'Create Account'}
+                    </button>
+                </form>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('app-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let toastTimer;
+        function showToast(title, msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Keyboard Arrow Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') prevShoe();
+            if (e.key === 'ArrowRight') nextShoe();
+            if (e.key === 'Escape') {
+                closeModal();
+                toggleCartDrawer(false);
+            }
+        });
+
+        // Initialize Page
+        window.addEventListener('DOMContentLoaded', () => {
+            renderApp(false);
+            updateCartUI();
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+    </script>
+</body>
+</html>
